@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+ 
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .holiday-slider {
+    height: 150px; 
+    position: relative;
+    margin-bottom: 20px;
+  }
+  
+  .holiday-list-container {
+    width: 100%;
+    height: 100%; 
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .holiday-list {
+    display: flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    transition: transform 0.5s ease-out;
+   
+  }
+  
+  .holiday-card {
+    width: 220px;
+    height: 130px;
+    margin-right: 15px;
+    background: linear-gradient(135deg, #6b48ff, #00ddeb);
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.3s ease-in-out;
+  }
+  .holiday-card:hover {
+    transform: scale(1.1);
+    cursor: pointer;
+  }
+  .holiday-card h3 {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    color: #fff;
+  }
+  .holiday-card p {
+    font-size: 14px;
+    font-weight: 400;
+    opacity: 0.8;
+    color: #fff;
+  }
+
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .article-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease;
+  }
+  .article-card:hover {
+    transform: translateY(-8px);
+  }
+  .article-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+  .article-content {
+    padding: 1.5rem;
+  }
+  .article-content h2 {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+  .article-content p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin: 0.5rem 0;
+  }
+  .article-content a {
+    color: #00ddeb;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 0.5rem;
+    transition: all 0.3s ease;
+  }
+  .article-content a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .hamburger {
+    font-size: 1.5rem;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 0.5rem;
+    position: fixed; 
+    top: 1rem;
+    left: 1rem;
+    z-index: 2100;
+    display: none;
+  }
+  @media (max-width: 768px) {
+    .hamburger {
+      display: block;
+    }
+    .sidebar {
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: -100%;
+      height: 100vh;
+      padding: 1rem;
+      transition: left 0.3s ease;
+      z-index: 2000;
+    }
+    .sidebar.active {
+      left: 0; 
+    }
+    .nav {
+      margin-top: 3rem;
+    }
+    .container {
+      padding: 1rem 1rem;
+    }
+  }
+</style>
+
+<body>
+  <button class="hamburger" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <div class="container">
+    <aside class="sidebar">
+      <ul class="nav">
+        <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="/components/Library"><i class="fas fa-book"></i> Library</a></li>
+        <li><a href="/components/Questions"><i class="fas fa-comments"></i> Questions</a></li>
+        <li><a href="/components/Blog"><i class="fas fa-blog"></i> Blog</a></li>
+        <li><a href="/components/Events"><i class="fas fa-calendar"></i> Events</a></li>
+        <li><a href="/components/Resources"><i class="fas fa-link"></i> Post</a></li>
+        <li><a href="/components/Contact"><i class="fas fa-envelope"></i> Contact</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="holiday-slider">
+        <div class="holiday-list-container">
+          <div class="holiday-list" id="holiday-list">
+          </div>
+        </div>
+      </div>
+
+      <div id="articlesContainer" class="articles-grid">
+        {% if articles %}
+          {% for article in articles %}
+          <div class="article-card">
+            {% if article.image %}
+              <img src="{{ article.image }}" alt="{{ article.title }}" class="article-image">
+            {% endif %}
+            <div class="article-content">
+              <h2>{{ article.title }}</h2>
+              <p><strong>Date:</strong> {{ article.publishedAt[:10] }}</p>
+              <p>{{ article.description }}</p>
+              <a href="{{ article.url }}" target="_blank">Read More</a>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="article-card">
+            <div class="article-content">
+              <h2>No Events Available</h2>
+              <p>Check back later for upcoming events and news.</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('active');
+    }
+  </script>
+{% endblock %}

@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% block content %}
+
+    <style>
+
+body {
+        background-image: url("{{ url_for('serve_book_thumbnail', filename='ai.jpg') }}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    h1{
+        color: white;
+    }
+
+        .main-content {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .chat-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .chat-message {
+            margin-bottom: 1.5rem;
+        }
+
+        .chat-message.user {
+            text-align: right;
+        }
+
+        .chat-message.ai {
+            text-align: left;
+        }
+
+        .chat-message .message-bubble {
+            display: inline-block;
+            padding: 0.8rem 1.2rem;
+            border-radius: 15px;
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+
+        .chat-message.user .message-bubble {
+            background: #6b48ff;
+            color: white;
+        }
+
+        .chat-message.ai .message-bubble {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        [data-theme="dark"] .chat-message.ai .message-bubble {
+            background: #4a5568;
+            color: #e2e8f0;
+        }
+
+
+        .hamburger {
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0.5rem;
+            position: fixed; 
+            top: 1rem;
+            left: 1rem;
+            z-index: 2100; 
+            display: none;
+        }
+
+        .search-container {
+            margin: 1rem 0;
+            position: relative;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+            border-radius: 30px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 2.5rem 0.8rem 1rem;
+            border-radius: 25px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-container:hover {
+          
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1), 0 3px 6px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .search-input:focus {
+            border-color: #6b48ff;
+            box-shadow: 0 0 0 2px rgba(107, 72, 255, 0.2);
+        }
+
+        [data-theme="dark"] .search-input {
+            background: #2d3748;
+            border-color: #4a5568;
+            color: #e2e8f0;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b48ff;
+            cursor: pointer;
+        }
+    
+        @media (max-width: 768px) {
+            
+            .hamburger {
+                display: block;
+            }
+            .sidebar {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: -100%; /* Hidden by default */
+                height: 100vh;
+                padding: 1rem;
+                transition: left 0.3s ease;
+                z-index: 2000;
+            }
+            .sidebar.active {
+                left: 0; 
+            }
+            .nav {
+                margin-top: 3rem;
+            }
+
+            .main-content {
+                flex: 1;
+              }
+
+              .container {
+                padding:0;
+              }
+
+              .chat-message .message-bubble {
+                border-radius: 15px;
+                display: inline-block;
+  padding: 0.8rem 1.2rem;
+  border-radius: 15px;
+  word-wrap: break-word;
+  max-width: 100%;
+
+
+              }
+
+              .search-container {
+                margin: 0.5rem 0;
+            }
+              
+    
+        }
+
+        
+    </style>
+
+    <button class="hamburger" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="container">
+        <aside class="sidebar">
+            <ul class="nav">
+                <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="/components/Library"><i class="fas fa-book"></i> Library</a></li>
+                <li><a href="/components/Questions"><i class="fas fa-comments"></i> Questions</a></li>
+                <li><a href="/components/Blog"><i class="fas fa-blog"></i> Blog</a></li>
+                <li><a href="/components/Events"><i class="fas fa-calendar"></i> Events</a></li>
+                <li><a href="/components/Resources"><i class="fas fa-link"></i>Post</a></li>
+                <li><a href="/components/Contact"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+        </aside>
+        <main class="main-content">
+            <h1>Ask AI</h1>
+            <div class="chat-container" id="chatContainer"></div>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Ask me anything..." id="searchInput">
+                <i class="fas fa-arrow-right search-icon" onclick="submitSearch()"></i>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_KEY = 'AIzaSyAPrfI4W10bfawhVE0C9wYO7jeqpDjKhpQ';
+        const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
+
+        async function fetchAIResponse(message) {
+            try {
+                const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        "contents": [{
+                            "parts": [{
+                                "text": message
+                            }]
+                        }]
+                    })
+                });
+                if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error('Error fetching AI response:', error);
+                return 'Sorry, I couldn’t process your request. Please try again!';
+            }
+        }
+
+        function addMessageToChat(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${isUser ? 'user' : 'ai'}`;
+            messageDiv.innerHTML = `<div class="message-bubble">${message}</div>`;
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        function submitSearch() {
+            const input = document.getElementById('searchInput');
+            const query = input.value.trim();
+            if (query) {
+                addMessageToChat(query, true);
+                fetchAIResponse(query).then(aiResponse => {
+                    addMessageToChat(aiResponse);
+                });
+ 
+                input.value = '';
+            }
+        }
+ 
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitSearch();
+            }
+        });
+    </script>
+    </script>
+
+{% endblock %}

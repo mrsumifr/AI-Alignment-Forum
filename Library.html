@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block content %}
+
+<head>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+
+    <style>
+        
+        .main-content {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .main-content h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .book-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .book-card .book-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .book-card img {
+            width: 60px;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        .book-card h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .book-card p.description {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .book-card p.authors {
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        [data-theme="dark"] .book-card p {
+            color: #cbd5e0;
+        }
+
+        [data-theme="dark"] .book-card a {
+            color: white;
+        }
+
+        .hamburger {
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0.5rem;
+            position: fixed; 
+            top: 1rem;
+            left: 1rem;
+            z-index: 2100; 
+            display: none;
+        }
+    
+        @media (max-width: 768px) {
+            
+            .hamburger {
+                display: block;
+            }
+            .sidebar {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: -100%; /* Hidden by default */
+                height: 100vh;
+                padding: 1rem;
+                transition: left 0.3s ease;
+                z-index: 2000;
+            }
+            .sidebar.active {
+                left: 0; 
+            }
+            .nav {
+                margin-top: 3rem;
+            }
+
+            .main-content {
+                flex: 1;
+                padding: 0rem;
+              }
+    
+        }
+
+       
+    </style>
+
+    <button class="hamburger" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+
+    <div class="container">
+        <aside class="sidebar">
+            <ul class="nav">
+                <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="/components/Library"><i class="fas fa-book"></i> Library</a></li>
+                <li><a href="/components/Questions"><i class="fas fa-comments"></i> Questions</a></li>
+                <li><a href="/components/Blog"><i class="fas fa-blog"></i> Blog</a></li>
+                <li><a href="/components/Events"><i class="fas fa-calendar"></i> Events</a></li>
+                <li><a href="/components/Resources"><i class="fas fa-link"></i>Post</a></li>
+                <li><a href="/components/Contact"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+        </aside>
+        <main class="main-content">
+            <h1>Library</h1>
+            <div id="results"></div>
+        </main>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('active');
+        }
+    </script>
+
+{% endblock %}
