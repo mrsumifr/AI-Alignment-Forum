@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <aside class="sidebar">
+        <ul class="nav">
+            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="/forum"><i class="fas fa-comments"></i> Forum</a></li>
+            <li><a href="/forum/post"><i class="fas fa-plus"></i> New Post</a></li>
+            <li><a href="/components/Library"><i class="fas fa-book"></i> Library</a></li>
+            <li><a href="/components/Questions"><i class="fas fa-comments"></i> Questions</a></li>
+            <li><a href="/components/Blog"><i class="fas fa-blog"></i> Blog</a></li>
+            <li><a href="/components/Events"><i class="fas fa-calendar"></i> Events</a></li>
+            <li><a href="/components/Resources"><i class="fas fa-link"></i> Resources</a></li>
+            <li><a href="/components/Contact"><i class="fas fa-envelope"></i> Contact</a></li>
+        </ul>
+    </aside>
+    <main class="main-content">
+        <h1>Discussion Forum</h1>
+        <div class="forum-container">
+            {% for post in posts %}
+            <div class="post-card">
+                <h2><a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></h2>
+                <p>{{ post.content|truncate(150) }}</p>
+                <small>By {{ post.author }} on {{ post.timestamp.strftime('%Y-%m-%d %H:%M') if post.timestamp else 'Pending' }}</small>
+                <p>Comments: {{ post.comments|length }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

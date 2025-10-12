@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Alignment Forum</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+
+    <style>
+
+body {
+        background-image: url("{{ url_for('serve_book_thumbnail', filename='ai.jpg') }}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+       
+        .search-bar[data-search-type="events"] {
+            display: none;
+        }
+
+        .search-bar[data-search-type= "contact"] {
+            display: none;
+        }
+
+        .search-bar[data-search-type= "questions"] {
+            display: none;
+        }
+
+       
+
+        .search-bar[data-search-type= "view-post"] {
+            display: none;
+        }
+
+        .search-bar[data-search-type= "create-post"] {
+            display: none;
+        }
+
+
+    </style>
+
+</head>
+
+<body>
+
+    
+    <header>
+        <div>
+            <h1>AI Alignment Forum</h1>
+            <p class="clock" id="clock">00:00:00</p>
+        </div>
+        <div class="search-bar" data-search-type="{{ search_type|default('google') }}">
+            <input type="text" id="searchQuery" placeholder="Search...">
+            <button id="searchButton">🔍</button>
+        </div>
+        <div class="header-actions">
+            <button class="logout-btn" onclick="logout()">Logout</button>
+            <div class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+                <div class="theme-circle"></div>
+            </div>
+        </div>
+    </header>
+    
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    {% block content %}{% endblock %}
+    
+    <footer>
+        <p>© 2025 AI Alignment Forum. All rights reserved.</p>
+    </footer>
+
+    <script>
+
+        const offlineBooks = [
+        {
+            title: "RICH DAD POOR DAD",
+            authors: ["Robert T. Kiyosaki"],
+            description: "Having two dads offered me the choice of contrasting points of view",
+            thumbnail: "/images/rich_dad_poor_dag_thumbnail.png",
+            pdfLink: "/books/Rich%20Dad%20Poor%20Dad%20(%20PDFDrive%20).pdf"
+        },
+        {
+            title: "Money Mind Tricks",
+            authors: ["BRENDAN WILLIAM"],
+            description: "our desire through what you think most often about!",
+            thumbnail: "/images/money_mind_trick_thumbnail.png",
+            pdfLink: "/books/Money_%20Get%20Money,%20Think%20Money,%20Attract%20Money%20(%20PDFDrive%20).pdf"
+        },
+        {
+            title: "Living in the Light",
+            authors: ["SHAKTI GAWAN"],
+            description: "A Guide To Personal & Planetary Transformation",
+            thumbnail: "/images/living_in_light_thumbnail.png",
+            pdfLink: "/books/Living_20in_20the_20Light__20A_20guide_20to_20personal_20transformation_20(_20PDFDrive_20).pdf"
+        },
+        {
+            title: "Just Mercy",
+            authors: ["REINHOLD NIEBUHR"],
+            description: "A Story of Justice & Redemption. Love is the motive, but justice is the instrument.",
+            thumbnail: "/images/just_mercy_thumbnail.png",
+            pdfLink: "/books/Just Mercy_ A story of Justice and Redemption ( PDFDrive ).pdf"
+        },
+
+        {
+            title: "ISLAM AND THE FUTURE OF TOLERANCE",
+            authors: ["MAAJID NAWAZ"],
+            description: "Islamists today still strive for. I’m hoping my journey will encourage people to give us that chance.",
+            thumbnail: "/images/islam_the_future_thumbnail.png",
+            pdfLink: "/books/Islam and the Future of Tolerance_ A Dialogue ( PDFDrive ).pdf"
+        },
+
+        {
+            title: "INFORMATION AND COMMUNICATION TECHNOLOGIES AND REAL-LIFE LEARNING",
+            authors: ["MAAJID NAWAZ"],
+            description: "This book presents the results of an International Federation for Information Processing (IFIP) working conference, held December 2004 inMelbourne, Australia.",
+            thumbnail: "/images/ict_learning_thumnail.png",
+            pdfLink: "/books/Information and Communication Technologies and Real-Life Learning_ New Education for the Knowledge Society (IFIP Advances in Information and Communication Technology, Volume 182) ( PDFDrive ).pdf"
+        },
+
+        {
+            title: "The 5 Second Rule_ Transform your Life, Work, and Confidence with Everyday Courage",
+            authors: ["MEL ROOBINS"],
+            description: "WHAT it is, WHY it works, and HOW people around the world areusing it to change their lives in five simple seconds.",
+            thumbnail: "/images/five_second_rule_thumbnail.png",
+            pdfLink: "/books/The 5 Second Rule_ Transform your Life, Work, and Confidence with Everyday Courage ( PDFDrive ).pdf"
+        },
+
+        {
+            title: "The Book of Secret Wisdom",
+            authors: ["Zinovia Dushkova"],
+            description: "THE OLDEST BOOK IN THE WORLD AND ITS SACRED LANGUAGE.",
+            thumbnail: "/images/the_wisdow_thumbnail.png",
+            pdfLink: "/books/The Book of Secret Wisdom - The Prophetic Record of Human Destiny and Evolution ( PDFDrive ).pdf"
+        },
+
+        {
+            title: "Amerika",
+            authors: ["Franz Kafka"],
+            description: "As the seventeen-year-old Karl Rossmann who had been sent to America by his unfortunate parents because a maid had seduced him",
+            thumbnail: "/images/book_thumbnail.png", 
+            pdfLink: "/books/4.%20Amerika%20Author%20Franz%20Kafka.pdf"   
+        },
+        {
+            title: "Great Expectations",
+            authors: ["Charles Dickens"],
+            description: "My father's family name being Pirrip, and my Christian name Philip, my infant tongue could make of both names nothing longer or more explicit.",
+            thumbnail: "/images/book_thumbnail.png",
+            pdfLink: "/books/07.%20Great%20Expectations%20Author%20Charles%20Dickens.pdf"
+        },
+        {
+            title: "Oliver Twist",
+            authors: ["Charles Dickens"],
+            description: "TREATS OF THE PLACE WHERE OLIVER TWIST WAS BORN AND OF THE CIRCUMSTANCES ATTENDING HIS BIRTH.",
+            thumbnail: "/images/book_thumbnail.png",
+            pdfLink: "/books/9.%20Oliver%20Twist%20Author%20Charles%20Dickens.pdf"
+        },
+        {
+            title: "All Quiet on the Western Front",
+            authors: ["Erich Maria Remarque"],
+            description: "This book is to be neither an accusation nor a confession, and least of all an adventure, for death is not an adventure.",
+            thumbnail: "/images/book_thumbnail.png",
+            pdfLink: "/books/15.%20All%20Quiet%20on%20the%20Western%20Front%20Author%20Erich%20Maria%20Remarque.pdf"
+        } ,
+        {
+            title: "ULYSSES",
+            authors: ["James Joyce"],
+            description: "Stately, plump Buck Mulligan came from the stairhead, bearing a bowl of lather on which a mirror and a razor lay crossed.",
+            thumbnail: "/images/book_thumbnail.png",
+            pdfLink: "/books/17.%20Ulysses%20Author%20James%20Joyce.pdf"
+        },
+        {
+            title: "The Odyssey",
+            authors: ["Homer"],
+            description: "THE GODS IN COUNCIL—MINERVA'S VISIT TO ITHACA—THE CHALLENGE FROM TELEMACHUS TO THE SUITORS.",
+            thumbnail: "/images/book_thumbnail.png",
+            pdfLink: "/books/53.%20Odyssey%20Author%20Homer.pdf"
+        },
+    ];
+
+        (function() {
+            fetchBooks()
+          })();
+
+        function updateClock() {
+            const now = new Date();
+            const time = now.toTimeString().split(' ')[0];
+            document.getElementById('clock').textContent = time;
+        }
+
+        function logout() {
+            window.location.href = "/logout";
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            document.body.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+        }
+
+        function showNoResults() {
+            const resultsDiv = document.getElementById('search-results');
+            const noResultsDiv = document.getElementById('no-results');
+            resultsDiv.innerHTML = "";
+
+            noResultsDiv.style.display = 'block';
+            lottie.loadAnimation({
+                container: noResultsDiv,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'https://assets7.lottiefiles.com/packages/lf20_jtbfg2nb.json' 
+            });
+        }
+
+        function searchGoogle(query) {
+            const resultsDiv = document.getElementById('search-results');
+            if (!resultsDiv) {
+                console.log("Search results div not found, redirecting to dashboard");
+                window.location.href = `/dashboard?search=${encodeURIComponent(query)}`;
+                return;
+            }
+
+            if (!query) {
+                alert("Please enter a search query!");
+                return;
+            }
+
+            resultsDiv.innerHTML = `
+            <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+                <lottie-player 
+                    src="/static/loading.json" 
+                    background="transparent" 
+                    speed="1" 
+                    style="width: 300px; height: 300px;" 
+                    loop 
+                    autoplay>
+                </lottie-player>
+            </div>
+        `;
+            const myHeaders = new Headers();
+            myHeaders.append("X-API-KEY", "0c70a97205d504ac1e87f1faba410615b5583ebe");
+            myHeaders.append("Content-Type", "application/json");
+
+            const raw = JSON.stringify({ "q": query });
+            const requestOptions = {
+                method: "POST",
+                headers: myHeaders,
+                body: raw,
+                redirect: "follow"
+            };
+
+            fetch("https://google.serper.dev/search", requestOptions)
+                .then(response => {
+                    if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+                    return response.json();
+                })
+                .then(data => displayResults(data.organic || []))
+                .catch(error => {
+                    console.error("Error fetching search results:", error);
+                    resultsDiv.innerHTML = "<p style='color: #ff6b6b; text-align: center;'>Failed to load search results.</p>";
+                });
+        }
+
+        function displayResults(results) {
+            const resultsContainer = document.getElementById("search-results");
+                resultsContainer.innerHTML = "";
+
+                if (results.length === 0) {
+                    resultsContainer.innerHTML = "<p style='text-align: center;'>No results found.</p>";
+                    return;
+                }
+
+                results.forEach(result => {
+                    const resultItem = document.createElement("div");
+                    resultItem.className = "search-result";
+                    resultItem.innerHTML = `
+                        <div class="link">${result.link}</div>
+                        <h3><a href="${result.link}" target="_blank">${result.title}</a></h3>
+                        <p>${result.snippet || 'No description available.'}</p>
+                    `;
+                    resultsContainer.appendChild(resultItem);
+                });
+        }
+
+       
+
+        async function fetchBooks(query = 'artificial intelligence') {
+            const apiUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=10`;
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                return data.items ? data.items.map(item => ({
+                    title: item.volumeInfo.title || 'Untitled',
+                    authors: item.volumeInfo.authors || ['Unknown'],
+                    description: item.volumeInfo.description || 'No description available.',
+                    thumbnail: item.volumeInfo.imageLinks?.thumbnail || 'https://via.placeholder.com/60'
+                })) : [];
+            } catch (error) {
+                console.error('Error fetching books:', error);
+                return [];
+            }
+        }
+        
+
+        function displayBooks(books) {
+            const resultsDiv = document.getElementById('results');
+            if (!resultsDiv) {
+                console.error('Results div not found');
+                return;
+            }
+            resultsDiv.innerHTML = '';
+            const booksToDisplay = books.slice(0, 15);
+            if (booksToDisplay.length === 0) {
+                resultsDiv.innerHTML = '<p>No books found.</p>';
+                return;
+            }
+        
+            booksToDisplay.forEach(book => {
+                const bookElement = document.createElement('div');
+                bookElement.className = 'book-card';
+                bookElement.innerHTML = `
+                    <div class="book-header">
+                        <img src="${book.thumbnail}" alt="${book.title}">
+                        <h3>${book.title}</h3>
+                    </div>
+                    <p class="description">${book.description.substring(0, 150)}${book.description.length > 150 ? '...' : ''}</p>
+                    <p class="authors"><strong>Author(s):</strong> ${book.authors.join(', ')}</p>
+                    ${book.pdfLink ? `<a href="${book.pdfLink}" target="_blank">Read PDF</a>` : ''}
+                `;
+                resultsDiv.appendChild(bookElement);
+            });
+        }
+
+        function performSearch() {
+            const query = document.getElementById("searchQuery").value;
+            const searchType = document.querySelector('.search-bar').dataset.searchType;
+            if (!query) return;
+            switch (searchType) {
+                case 'forum':
+                    window.location.href = `/forum?search=${encodeURIComponents(query)}`;
+                    break;
+                case 'resources':
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '/components/Resources';
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'searchQuery';
+                    input.value = query;
+                    form.appendChild(input);
+                    document.body.appendChild(form);
+                    form.submit();
+                    break;
+                case 'google':
+                    window.location.href = `https://www.google.com/search?q=${encodeURIComponents(query)}`;
+                    break;
+                case 'library':
+                const resultsDiv = document.getElementById('results');
+                if (resultsDiv) {
+                    resultsDiv.innerHTML = '<p>Searching...</p>';
+                    fetchBooks(query).then(apiBooks => {
+                        const filteredOfflineBooks = offlineBooks.filter(book =>
+                            book.title.toLowerCase().includes(query) ||
+                            book.authors.some(author => author.toLowerCase().includes(query)) ||
+                            book.description.toLowerCase().includes(query)
+                        );
+                        const allBooks = [...filteredOfflineBooks, ...apiBooks];
+                        displayBooks(allBooks);
+                        document.getElementById("searchQuery").value = '';
+                    });
+                } else {
+                    console.log("Results div not found, redirecting to library page");
+                    window.location.href = `/components/Library?search=${encodeURIComponent(query)}`;
+                }
+                    break;
+               
+                case 'dashboard':
+                    const resultsDivDash = document.getElementById('search-results');
+                    if (resultsDivDash) {
+                        searchGoogle(query);
+                    } else {
+                        window.location.href = `/dashboard?search=${encodeURIComponents(query)}`;
+                    }
+                    break;
+                default:
+                    console.log("Unknown search type");
+            }
+        }
+        
+            const searchQuery = document.getElementById('searchQuery');
+            searchQuery.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchButton.click();
+                }
+            });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setInterval(updateClock, 1000);
+            updateClock();
+
+            const flashMessages = document.querySelectorAll('.flash-success, .flash-error');
+            flashMessages.forEach(flash => {
+                setTimeout(() => {
+                    flash.style.opacity = '0';
+                    setTimeout(() => {
+                        flash.classList.add('flash-hidden');
+                    }, 500);
+                }, 3000); 
+            });
+
+            document.getElementById('searchButton').addEventListener('click', performSearch);
+
+            const chatInput = document.getElementById('chatInput');
+            const sendButton = document.getElementById('sendButton');
+            const chatContainer = document.getElementById('chatContainer');
+
+            if (chatInput && sendButton && chatContainer) {
+                async function handleSend() {
+                    const message = chatInput.value.trim();
+                    if (!message) return;
+
+                    addMessageToChat(message, true);
+                    chatInput.value = '';
+
+                    const aiResponse = await fetchAIResponse(message);
+                    addMessageToChat(aiResponse);
+                }
+
+                sendButton.addEventListener('click', handleSend);
+                chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') handleSend();
+                });
+            }
+
+            if (document.querySelector('.search-bar').dataset.searchType === 'library') {
+                const resultsDiv = document.getElementById('results');
+                if (resultsDiv) {
+                    fetchBooks().then(apiBooks => {
+                        const allBooks = [...offlineBooks, ...apiBooks];
+                        displayBooks(allBooks);
+                    });
+                }
+            }
+
+            if (document.querySelector('.search-bar').dataset.searchType === 'dashboard') {
+                const resultsDiv = document.getElementById('search-results');
+                if (resultsDiv) {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const query = urlParams.get('search');
+                    if (query) {
+                        document.getElementById('searchQuery').value = query;
+                        searchGoogle(query);
+                    }
+                }
+            }
+
+            if (document.querySelector('.search-bar').dataset.searchType === 'resources') {
+                const searchButton = document.getElementById('searchButton');
+                const searchQuery = document.getElementById('searchQuery');
+                
+                if (searchButton && searchQuery) {
+                    searchButton.addEventListener('click', () => {
+                        const query = searchQuery.value.trim();
+                        if (query) {
+                            document.querySelector('.search-form')?.submit();
+                        }
+                    });
+                }
+            }
+
+        });
+
+    
+        window.onload = function() {
+            const API_URL = `https://calendarific.com/api/v2/holidays?&api_key=MA4nbt2fCnIUc5KCGep6v3ngAkvChtlz&country=PK&year=2025`;
+            
+            fetch(API_URL)
+              .then(response => response.json())
+              .then(data => {
+                const holidays = data.response.holidays;
+                const holidayList = document.getElementById('holiday-list');
+        
+                for (const holiday of holidays) {
+                  const card = document.createElement('div');
+                  card.classList.add('holiday-card');
+                  card.innerHTML = `<h3>${holiday.name}</h3><p>${holiday.date.iso}</p>`;
+                  holidayList.appendChild(card);
+                }
+        
+               
+                const totalWidth = holidayList.scrollWidth;
+                const t = 180; 
+                let startTime = Date.now();
+        
+                function animate() {
+                  const currentTime = Date.now();
+                  const elapsedTime = (currentTime - startTime) / 1000;
+                  const position = - (elapsedTime % t) * (totalWidth / t);
+                  holidayList.style.transform = `translateX(${position}px)`;
+                  requestAnimationFrame(animate);
+                }
+                
+                animate();
+              })
+              .catch(error => console.error('Error fetching holiday data:', error));
+        };
+        
+
+
+
+    </script>
+</body>
+</html>
+

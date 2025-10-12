@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+
+    <style>
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6b48ff, #00ddeb);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+
+        .login-container {
+            background-color: rgba(255, 255, 255, 0.5);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-container h2 {
+            font-size: 30px;
+            font-weight: bold;
+            color: #000000;
+            margin-bottom: 1rem;
+        }
+
+        #login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            position: relative;
+            width: 100%;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 40px 10px 10px; /* space for eye icon */
+            font-size: 16px;
+            height: 45px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            border-color: #03e0fd;
+            box-shadow: 0 0 5px rgba(0, 212, 255, 0.5);
+        }
+
+        .form-group .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 22px;
+            color: #0984e3;
+            padding: 0;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 10px;
+            height: 45px;
+            color: #fff;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.1s, transform 0.2s;
+            box-sizing: border-box;
+        }
+
+        .login-button:hover {
+            background: var(--primary-gradient);
+            transform: scale(1.03);
+        }
+
+        .flash-messages {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .flash-message {
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .error {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 10px;
+            }
+        }
+
+    </style>
+</head>
+
+<body style="background-image: url('images/ai.jpg'); background-size: cover; background-position: center;">
+    <div class="login-container">
+        <h2>Login</h2>
+
+
+        <div id="flash-messages" class="flash-messages"></div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                <button type="button" class="toggle-password" onclick="togglePassword()">👁</button>
+            </div>
+            <button type="submit" class="login-button">Login</button>
+
+            <div class="form-group">
+                <p style="font-size: 18px; color: #555;">Don't have an account? <a href="/signup" style="color: var(--primary-gradient);">Register</a></p>
+            </div>
+
+
+        </form>
+    </div>
+
+    <script>
+
+    
+            var firebaseConfig = {
+                apiKey: "AIzaSyDaxCCoev0n3OindmmR99tJy9k9ODz8364",
+                authDomain: "abmsstudies.firebaseapp.com",
+                databaseURL: "https://abmsstudies-default-rtdb.firebaseio.com",
+                projectId: "abmsstudies",
+                storageBucket: "abmsstudies.appspot.com",
+                messagingSenderId: "815260149117",
+                appId: "1:815260149117:web:f3fa083b802f8094635814",
+                measurementId: "G-XM1Q18L0Z1"
+            };
+        
+            firebase.initializeApp(firebaseConfig);
+            var auth = firebase.auth();
+        
+            document.getElementById("login-form").addEventListener("submit", function(event) {
+                event.preventDefault();
+        
+                var email = document.getElementById("email").value;
+                var password = document.getElementById("password").value;
+        
+                auth.signInWithEmailAndPassword(email, password)
+                    .then((userCredential) => {
+                        return fetch('/login333', {  
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+                        });
+                    })
+                    .then(response => {
+                        if (response.redirected) {
+                            window.location.href = response.url; 
+                        } else {
+                            alert("❌ Login failed");
+                        }
+                    })
+                    .catch((error) => {
+                        alert(`❌ Error: ${error.message}`);
+                    });
+            });
+    
+       
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+        }
+
+      
+        function showMessage(message, type) {
+            const flashMessages = document.getElementById("flash-messages");
+            flashMessages.innerHTML = `<div class="flash-message ${type}">${message}</div>`;
+            setTimeout(() => {
+                flashMessages.innerHTML = "";
+            }, 3000);
+        }
+    </script>
+
+
+</body>
+
+</html>
+
+
+

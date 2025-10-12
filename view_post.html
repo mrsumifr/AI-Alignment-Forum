@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+
+
+<div class="container">
+    <main class="main-content">
+        <h1 style="color: white;">{{ post.title }}</h1>
+        <p style="color: white;">{{ post.content }}</p>
+        <small style="color: white;">
+            By {{ post.author }} on 
+            {% if post.timestamp %}
+                {{ post.timestamp.strftime('%Y-%m-%d %H:%M') }}
+            {% else %}
+                Pending
+            {% endif %}
+        </small>
+
+        {% if post.media %}
+        <h2 style="color: white;">Media</h2>
+        {% set media_url = post.media %}
+        {% set lower_url = media_url.lower() %}
+        {% if lower_url.endswith('.mp4') or lower_url.endswith('.webm') or lower_url.endswith('.ogg') %}
+            <video controls style="max-width:100%;">
+                <source src="{{ media_url }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        {% else %}
+            <img src="{{ media_url }}" alt="Media" style="max-width:100%;">
+        {% endif %}
+        {% endif %}
+
+        <h2 style="color: white;">Comments</h2>
+        <div class="comments">
+            {% for comment in post.comments %}
+            <div class="comment">
+                <p>{{ comment.content }}</p>
+                <small>
+                    By {{ comment.author }} on 
+                    {% if comment.timestamp %}
+                        {{ comment.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                    {% else %}
+                        Pending
+                    {% endif %}
+                </small>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <form method="POST" class="comment-form">
+            <div class="form-group">
+                <label for="comment" style="color: white;">Add Comment</label>
+                <textarea id="comment" name="comment" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn submit-btn">Submit Comment</button>
+        </form>
+    </main>
+</div>
+{% endblock %}

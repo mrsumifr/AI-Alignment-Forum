@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup Page</title>
+
+
+   
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+
+    <style>
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6b48ff, #00ddeb);
+            --text-color: #2d3748;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .signup-container {
+            background-color: rgba(255, 255, 255, 0.5);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .signup-title {
+            font-size: 30px;
+            font-weight: bold;
+            color: #000000;
+            margin-bottom: 1rem;
+        }
+
+        .signup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .signup-input {
+            padding: 10px;
+            font-size: 20px;
+            height: 30px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .signup-input:focus {
+            border-color: #03e0fd;
+        }
+
+        .signup-button {
+            padding: 10px;
+            height: 40px;
+            color: #fff;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .signup-button:hover {
+            background: var(--primary-gradient);
+            transform: scale(1.03);
+        }
+
+        .login-link {
+            margin-top: 1rem;
+            font-size: 15px;
+            color:var(--text-color);
+        }
+
+        .login-link a {
+            text-decoration: none;
+            color: inherit;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+            color:rgb(0, 102, 255);
+        }
+
+
+        @media (max-width: 480px) {
+
+            .signup-container{
+                margin:10px;
+            }
+
+        }
+
+
+    </style>
+</head>
+
+<body style="background-image: url('images/ai.jpg'); background-size: cover; background-position: center;">
+    <div class="signup-container">
+        <h1 class="signup-title">Sign Up</h1>
+
+        <form class="signup-form" onsubmit="signUp(event)">
+            <input type="text" class="signup-input" id="name" placeholder="Name" required>
+            <input type="email" class="signup-input" id="email" placeholder="Email" required>
+            <input type="password" class="signup-input" id="password" placeholder="Password" required>
+            <button type="submit" class="signup-button">Sign Up</button><br>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="/login333">Log in</a>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+           apiKey: "AIzaSyDaxCCoev0n3OindmmR99tJy9k9ODz8364",
+           authDomain: "abmsstudies.firebaseapp.com",
+           databaseURL: "https://abmsstudies-default-rtdb.firebaseio.com",
+           projectId: "abmsstudies",
+           storageBucket: "abmsstudies.appspot.com",
+           messagingSenderId: "815260149117",
+           appId: "1:815260149117:web:f3fa083b802f8094635814",
+           measurementId: "G-XM1Q18L0Z1"
+
+        };
+
+     
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        
+        function signUp(event) {
+            event.preventDefault(); 
+
+            let name = document.getElementById('name').value;
+            let email = document.getElementById('email').value;
+            let password = document.getElementById('password').value;
+
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    let user = userCredential.user;
+                    
+                    
+                    return user.updateProfile({ displayName: name });
+                })
+                .then(() => {
+                    alert("🎉 Account created successfully!");
+                    window.location.replace("/login333");
+                })
+                .catch((error) => {
+                    alert(`❌ Error: ${error.message}`);
+                });
+        }
+    </script>
+</body>
+
+</html>
